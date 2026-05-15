@@ -1,0 +1,1003 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kai — Your Spirit Guardian</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --gold:    #e8c97a;
+            --gold2:   #f5e0a0;
+            --deep:    #0d0d1f;
+            --card:    rgba(18, 18, 40, 0.92);
+            --border:  rgba(232, 201, 122, 0.25);
+            --purple:  #7c4dff;
+            --teal:    #00e5c3;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: var(--deep);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background:
+                radial-gradient(ellipse at 20% 50%, rgba(124, 77, 255, 0.15) 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 20%, rgba(0, 229, 195, 0.10) 0%, transparent 50%),
+                radial-gradient(ellipse at 60% 80%, rgba(232, 201, 122, 0.08) 0%, transparent 50%);
+            pointer-events: none;
+        }
+
+        /* ── ENTRY SCREEN ─────────────────────────────────────────── */
+        #entryScreen {
+            position: fixed;
+            inset: 0;
+            background: var(--deep);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            flex-direction: column;
+            gap: 32px;
+            padding: 24px;
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+
+        #entryScreen.hidden {
+            opacity: 0;
+            transform: scale(0.96);
+            pointer-events: none;
+        }
+
+        .entry-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 48px 40px;
+            max-width: 460px;
+            width: 100%;
+            text-align: center;
+            backdrop-filter: blur(20px);
+            box-shadow: 0 0 80px rgba(232, 201, 122, 0.08);
+        }
+
+        .entry-title {
+            font-size: 2.4em;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--gold), var(--gold2));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 8px;
+        }
+
+        .entry-sub {
+            color: rgba(255,255,255,0.5);
+            font-size: 1em;
+            margin-bottom: 36px;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+            text-align: left;
+        }
+
+        .form-group label {
+            display: block;
+            color: rgba(255,255,255,0.6);
+            font-size: 0.82em;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 6px;
+        }
+
+        .form-group input {
+            width: 100%;
+            background: rgba(255,255,255,0.06);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 12px 16px;
+            color: #fff;
+            font-family: 'Outfit', sans-serif;
+            font-size: 1em;
+            transition: border-color 0.2s;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--gold);
+        }
+
+        .summon-btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #7c4dff, #00e5c3);
+            border: none;
+            border-radius: 12px;
+            color: #fff;
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            letter-spacing: 1px;
+            margin-top: 8px;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .summon-btn:hover  { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(124,77,255,0.4); }
+        .summon-btn:active { transform: translateY(0); }
+
+        /* ── MAIN LAYOUT ──────────────────────────────────────────── */
+        .layout {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            gap: 20px;
+            max-width: 1000px;
+            width: 100%;
+            opacity: 0;
+            transform: translateY(16px);
+            transition: opacity 0.6s ease 0.1s, transform 0.6s ease 0.1s;
+        }
+
+        .layout.visible { opacity: 1; transform: translateY(0); }
+
+        /* ── GUARDIAN PANEL (left) ────────────────────────────────── */
+        .guardian-panel {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 28px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 16px;
+            backdrop-filter: blur(20px);
+        }
+
+        .avatar-ring {
+            width: 130px;
+            height: 130px;
+            border-radius: 50%;
+            padding: 3px;
+            background: linear-gradient(135deg, var(--gold), var(--purple));
+            position: relative;
+        }
+
+        .avatar-inner {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: linear-gradient(160deg, #1a1a35, #0d0d1f);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3em;
+            overflow: hidden;
+        }
+
+        .avatar-ring.speaking::after {
+            content: '';
+            position: absolute;
+            inset: -6px;
+            border-radius: 50%;
+            border: 2px solid var(--gold);
+            animation: aura 1.5s ease-in-out infinite;
+        }
+
+        @keyframes aura {
+            0%,100% { opacity: 0.8; transform: scale(1); }
+            50%      { opacity: 0.2; transform: scale(1.12); }
+        }
+
+        .guardian-name {
+            font-size: 1.8em;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--gold), var(--gold2));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .guardian-role {
+            font-size: 0.82em;
+            color: rgba(255,255,255,0.45);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-align: center;
+        }
+
+        .divider {
+            width: 100%;
+            height: 1px;
+            background: var(--border);
+        }
+
+        .user-badge {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 10px 14px;
+            width: 100%;
+            text-align: center;
+        }
+
+        .user-badge .label { color: rgba(255,255,255,0.35); font-size: 0.72em; text-transform: uppercase; letter-spacing: 1px; }
+        .user-badge .value { color: #fff; font-size: 0.95em; font-weight: 600; margin-top: 2px; }
+
+        /* Voice badge */
+        .voice-badge {
+            background: rgba(124,77,255,0.12);
+            border: 1px solid rgba(124,77,255,0.3);
+            border-radius: 10px;
+            padding: 10px 14px;
+            width: 100%;
+            text-align: center;
+        }
+        .voice-badge .label { color: rgba(255,255,255,0.35); font-size: 0.72em; text-transform: uppercase; letter-spacing: 1px; }
+        .voice-badge .value { color: var(--gold); font-size: 0.95em; font-weight: 600; margin-top: 2px; }
+
+        .conn-status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.82em;
+            color: rgba(255,255,255,0.45);
+        }
+
+        .conn-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #444;
+            transition: background 0.3s;
+        }
+
+        .conn-dot.live { background: #00e5c3; box-shadow: 0 0 8px #00e5c3; animation: blink-dot 2s infinite; }
+        .conn-dot.err  { background: #f5576c; }
+
+        @keyframes blink-dot { 0%,100%{opacity:1} 50%{opacity:0.4} }
+
+        /* ── CONVERSATION PANEL (right) ───────────────────────────── */
+        .main-panel {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            backdrop-filter: blur(20px);
+        }
+
+        .panel-title {
+            color: rgba(255,255,255,0.6);
+            font-size: 0.8em;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .status-bar {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 12px 16px;
+            color: rgba(255,255,255,0.7);
+            font-size: 0.9em;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .status-bar.recording { border-color: rgba(245,87,108,0.5); background: rgba(245,87,108,0.08); color: #f5576c; }
+        .status-bar.speaking  { border-color: rgba(232,201,122,0.5); background: rgba(232,201,122,0.08); color: var(--gold); }
+        .status-bar.connected { border-color: rgba(0,229,195,0.4);   background: rgba(0,229,195,0.06);  color: var(--teal); }
+
+        .visualizer {
+            height: 80px;
+            background: rgba(255,255,255,0.03);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .visualizer canvas { width: 100%; height: 100%; }
+
+        .transcript {
+            flex: 1;
+            max-height: 260px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            padding-right: 4px;
+        }
+
+        .transcript::-webkit-scrollbar { width: 4px; }
+        .transcript::-webkit-scrollbar-track { background: transparent; }
+        .transcript::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+        .msg {
+            padding: 12px 16px;
+            border-radius: 12px;
+            font-size: 0.92em;
+            line-height: 1.55;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:translateY(0); } }
+
+        .msg.kai {
+            background: rgba(124,77,255,0.14);
+            border: 1px solid rgba(124,77,255,0.25);
+            color: rgba(255,255,255,0.88);
+            margin-right: 15%;
+            border-top-left-radius: 4px;
+        }
+
+        .msg.kai .speaker { color: var(--gold); font-weight: 600; font-size: 0.8em; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px; }
+
+        .msg.user {
+            background: rgba(0,229,195,0.08);
+            border: 1px solid rgba(0,229,195,0.2);
+            color: rgba(255,255,255,0.78);
+            margin-left: 15%;
+            border-top-right-radius: 4px;
+            text-align: right;
+        }
+
+        .msg.system {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid var(--border);
+            color: rgba(255,255,255,0.35);
+            text-align: center;
+            font-size: 0.8em;
+            font-style: italic;
+        }
+
+        .controls {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr auto;
+            gap: 10px;
+        }
+
+        .ctrl-btn {
+            padding: 12px 16px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: rgba(255,255,255,0.05);
+            color: rgba(255,255,255,0.7);
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.88em;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+
+        .ctrl-btn:hover { background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.3); color: #fff; }
+        .ctrl-btn.active { border-color: var(--teal); color: var(--teal); background: rgba(0,229,195,0.08); }
+
+        .ctrl-btn.danger {
+            border-color: rgba(245,87,108,0.4);
+            color: #f5576c;
+        }
+
+        .ctrl-btn.danger:hover { background: rgba(245,87,108,0.12); }
+
+        .video-container {
+            display: none;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+        }
+
+        video { width: 100%; display: block; }
+
+        @media (max-width: 700px) {
+            .layout { grid-template-columns: 1fr; }
+            .guardian-panel { flex-direction: row; flex-wrap: wrap; padding: 20px; }
+            .avatar-ring { width: 80px; height: 80px; }
+            .avatar-inner { font-size: 2em; }
+            .controls { grid-template-columns: 1fr 1fr; }
+        }
+
+        .rec-dot {
+            width: 10px; height: 10px;
+            border-radius: 50%;
+            background: #f5576c;
+            display: inline-block;
+            animation: blink 1s ease-in-out infinite;
+            flex-shrink: 0;
+        }
+
+        @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.2} }
+    </style>
+</head>
+
+<body>
+
+    <!-- ── ENTRY SCREEN ──────────────────────────────────────────── -->
+    <div id="entryScreen">
+        <div class="entry-card">
+            <div class="entry-title">✦ Spirit Guardian</div>
+            <p class="entry-sub">Enter your details to summon your Guardian</p>
+
+            <div class="form-group">
+                <label>Your First Name *</label>
+                <input type="text" id="inputFirstName" placeholder="e.g. Lisa" autocomplete="given-name">
+            </div>
+            <div class="form-group">
+                <label>Email</label>
+                <input type="email" id="inputEmail" placeholder="lisa@example.com" autocomplete="email">
+            </div>
+            <div class="form-group">
+                <label>Reference Number</label>
+                <input type="text" id="inputRef" placeholder="REF001">
+            </div>
+            <div class="form-group">
+                <label>Guardian Name Override (optional)</label>
+                <input type="text" id="inputGuardianName" placeholder="Leave blank to use KAI from DB">
+            </div>
+
+            <button class="summon-btn" id="summonBtn">✦ Summon My Guardian</button>
+        </div>
+    </div>
+
+    <!-- ── MAIN UI ───────────────────────────────────────────────── -->
+    <div class="layout" id="mainLayout">
+
+        <!-- Left: Guardian Panel -->
+        <div class="guardian-panel">
+            <div class="avatar-ring" id="avatarRing">
+                <div class="avatar-inner" id="avatarEmoji">🧙</div>
+            </div>
+
+            <div class="guardian-name" id="guardianNameDisplay">—</div>
+            <div class="guardian-role">Spirit Guardian</div>
+
+            <div class="divider"></div>
+
+            <div class="user-badge">
+                <div class="label">Connected as</div>
+                <div class="value" id="userNameDisplay">—</div>
+            </div>
+
+            <div class="user-badge">
+                <div class="label">Reference</div>
+                <div class="value" id="userRefDisplay">—</div>
+            </div>
+
+            <!-- ✅ Voice indicator -->
+            <div class="voice-badge">
+                <div class="label">Current Voice</div>
+                <div class="value" id="voiceDisplay">Female ♀</div>
+            </div>
+
+            <div class="divider"></div>
+
+            <div class="conn-status">
+                <div class="conn-dot" id="connDot"></div>
+                <span id="connLabel">Disconnected</span>
+            </div>
+        </div>
+
+        <!-- Right: Conversation Panel -->
+        <div class="main-panel">
+
+            <div class="panel-title">Live Conversation</div>
+
+            <div class="status-bar" id="statusBar">
+                ⧖ Waiting to connect…
+            </div>
+
+            <div class="visualizer">
+                <canvas id="visualizer"></canvas>
+            </div>
+
+            <div class="video-container" id="videoContainer">
+                <video id="localVideo" autoplay playsinline muted></video>
+            </div>
+
+            <div class="transcript" id="transcript">
+                <div class="msg system">Summon your guardian to begin.</div>
+            </div>
+
+            <div class="controls">
+                <button class="ctrl-btn" id="videoBtn">🎥 Camera</button>
+                <button class="ctrl-btn" id="screenBtn">🖥 Screen</button>
+                <button class="ctrl-btn" id="muteBtn">🎤 Mute</button>
+                <button class="ctrl-btn danger" id="cancelBtn">✕ End</button>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // ── State ───────────────────────────────────────────────────
+        let ws = null;
+        let audioContext = null;
+        let analyser = null;
+        let animationId = null;
+        let isRecording = false;
+        let isMuted = false;
+        let nextStartTime = 0;
+        let videoInterval = null;
+        let guardianName = 'KAI';
+        let pendingUserTranscript = null;
+        let pendingKaiTranscript = null;
+        let pendingUserTranscriptText = '';
+        let pendingKaiTranscriptText = '';
+
+        // ✅ Track current voice on frontend too
+        let currentVoice = 'female';
+        // User context
+        let ctxFirstName = '';
+        let ctxEmail = '';
+        let ctxRef = '';
+        let ctxGuardianOverride = '';
+
+        // ── DOM refs ────────────────────────────────────────────────
+        const entryScreen       = document.getElementById('entryScreen');
+        const mainLayout        = document.getElementById('mainLayout');
+        const summonBtn         = document.getElementById('summonBtn');
+        const statusBar         = document.getElementById('statusBar');
+        const transcript        = document.getElementById('transcript');
+        const visualizerCanvas  = document.getElementById('visualizer');
+        const canvasCtx         = visualizerCanvas.getContext('2d');
+        const avatarRing        = document.getElementById('avatarRing');
+        const guardianNameDisp  = document.getElementById('guardianNameDisplay');
+        const userNameDisp      = document.getElementById('userNameDisplay');
+        const userRefDisp       = document.getElementById('userRefDisplay');
+        const voiceDisplay      = document.getElementById('voiceDisplay');
+        const connDot           = document.getElementById('connDot');
+        const connLabel         = document.getElementById('connLabel');
+        const localVideo        = document.getElementById('localVideo');
+        const videoContainer    = document.getElementById('videoContainer');
+        const videoBtn          = document.getElementById('videoBtn');
+        const screenBtn         = document.getElementById('screenBtn');
+        const muteBtn           = document.getElementById('muteBtn');
+        const cancelBtn         = document.getElementById('cancelBtn');
+
+        // ── Entry ───────────────────────────────────────────────────
+        summonBtn.addEventListener('click', () => {
+            ctxFirstName = document.getElementById('inputFirstName').value.trim();
+            if (!ctxFirstName) {
+                document.getElementById('inputFirstName').focus();
+                return;
+            }
+            ctxEmail            = document.getElementById('inputEmail').value.trim();
+            ctxRef              = document.getElementById('inputRef').value.trim();
+            ctxGuardianOverride = document.getElementById('inputGuardianName').value.trim();
+
+            userNameDisp.textContent = ctxFirstName;
+            userRefDisp.textContent  = ctxRef || '—';
+
+            entryScreen.classList.add('hidden');
+            setTimeout(() => {
+                entryScreen.style.display = 'none';
+                mainLayout.classList.add('visible');
+                connectWebSocket();
+            }, 600);
+        });
+
+        // ── Update voice indicator ──────────────────────────────────
+        function updateVoiceDisplay(voice) {
+            if (voice !== 'male' && voice !== 'female') return;
+            currentVoice = voice;
+            voiceDisplay.textContent = voice === 'male' ? 'Male ♂' : 'Female ♀';
+            voiceDisplay.style.color = voice === 'male' ? '#00e5c3' : '#e8c97a';
+        }
+
+        // ── WebSocket ───────────────────────────────────────────────
+        function connectWebSocket() {
+            if (ws) return;
+
+            const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+            const base     = `${protocol}//${window.location.host}`;
+            const params   = new URLSearchParams({
+                first_name:            ctxFirstName,
+                user_email:            ctxEmail,
+                user_reference_number: ctxRef,
+                session_id:            `kai-${Date.now()}`,
+                ...(ctxGuardianOverride ? { guardian_name: ctxGuardianOverride } : {})
+            });
+
+            const wsUrl = `${base}/ws/kai-guardian?${params}`;
+            setStatus('Connecting to ' + (ctxGuardianOverride || 'your Guardian') + '…', '');
+            setConn('connecting');
+
+            ws = new WebSocket(wsUrl);
+
+            ws.onopen = async () => {
+                setConn('live');
+                setStatus('✦ Guardian connected — listening for intro…', 'connected');
+                addMsg('system', 'Guardian session opened. Kai will speak first…');
+                await startMic();
+            };
+
+            ws.onmessage = async (e) => {
+                const msg = JSON.parse(e.data);
+
+                switch (msg.type) {
+                    case 'guardian_intro':
+                        guardianName = msg.agent_name || 'KAI';
+                        guardianNameDisp.textContent  = guardianName;
+                        updateVoiceDisplay(msg.current_voice);
+                        document.getElementById('avatarEmoji').textContent = '🧙';
+                        addMsg('system', `✦ ${guardianName} (${msg.message})`);
+                        break;
+
+                        case 'voice_state':
+                        updateVoiceDisplay(msg.voice);
+                        break;
+
+                    case 'audio':
+                        finalizeUserTranscript();
+                        avatarRing.classList.add('speaking');
+                        setStatus(`🔊 ${guardianName} is speaking…`, 'speaking');
+                        await playAudio(base64ToBuffer(msg.data));
+                        break;
+
+                    case 'text':
+                        finalizeUserTranscript();
+                        updateKaiTranscript(msg.text, msg.finished);
+                        break;
+
+                    case 'user_transcript':
+                        updateUserTranscript(msg.text, msg.finished);
+                        break;
+
+                    case 'turn_complete':
+                        finalizeUserTranscript();
+                        pendingKaiTranscript = null;
+                        pendingKaiTranscriptText = '';
+                        avatarRing.classList.remove('speaking');
+                        setStatus('🎤 Listening… speak naturally', 'recording');
+                        break;
+
+                    case 'status':
+                        setStatus(msg.message, 'connected');
+                        updateVoiceDisplay(msg.voice);
+                        break;
+
+                    case 'error':
+                        setStatus('❌ ' + msg.message, '');
+                        setConn('err');
+                        addMsg('system', 'Error: ' + msg.message);
+                        break;
+                }
+            };
+
+            ws.onerror = () => { setStatus('Connection error', ''); setConn('err'); };
+
+            ws.onclose = () => {
+                setStatus('Disconnected', '');
+                setConn('disconnected');
+                addMsg('system', 'Session ended.');
+                ws = null;
+                stopMic();
+            };
+        }
+
+        // ── Mic / Audio capture ─────────────────────────────────────
+        async function startMic() {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({
+                    audio: { channelCount:1, sampleRate:16000, echoCancellation:true, noiseSuppression:true }
+                });
+
+                audioContext = new (window.AudioContext || window.webkitAudioContext)({ latencyHint:'interactive' });
+                analyser    = audioContext.createAnalyser();
+                const source = audioContext.createMediaStreamSource(stream);
+                source.connect(analyser);
+                analyser.fftSize = 2048;
+                visualize();
+
+                const processor = audioContext.createScriptProcessor(4096, 1, 1);
+                source.connect(processor);
+                processor.connect(audioContext.destination);
+
+                processor.onaudioprocess = (e) => {
+                    if (!ws || ws.readyState !== WebSocket.OPEN || isMuted) return;
+                    let inputData = e.inputBuffer.getChannelData(0);
+
+                    if (audioContext.sampleRate > 16000) {
+                        const ratio = audioContext.sampleRate / 16000;
+                        const newLen = Math.floor(inputData.length / ratio);
+                        const ds = new Float32Array(newLen);
+                        for (let i = 0; i < newLen; i++) ds[i] = inputData[Math.floor(i * ratio)];
+                        inputData = ds;
+                    }
+
+                    const pcm = new Int16Array(inputData.length);
+                    for (let i = 0; i < inputData.length; i++) {
+                        const s = Math.max(-1, Math.min(1, inputData[i]));
+                        pcm[i] = s < 0 ? s * 0x8000 : s * 0x7FFF;
+                    }
+
+                    const bytes = new Uint8Array(pcm.buffer);
+                    let binary = '';
+                    for (let i = 0; i < bytes.byteLength; i++) binary += String.fromCharCode(bytes[i]);
+                    ws.send(JSON.stringify({ type: 'audio_chunk', data: btoa(binary) }));
+                };
+
+                window.audioStream    = stream;
+                window.audioProcessor = processor;
+                window.audioSource    = source;
+                isRecording = true;
+                setStatus('🎤 Listening… speak naturally', 'recording');
+
+            } catch (err) {
+                console.error(err);
+                setStatus('⚠ Microphone access needed', '');
+                addMsg('system', 'Please allow microphone access.');
+            }
+        }
+
+        function stopMic() {
+            if (window.audioProcessor) { window.audioProcessor.disconnect(); window.audioProcessor = null; }
+            if (window.audioSource)    { window.audioSource.disconnect();    window.audioSource    = null; }
+            if (window.audioStream)    { window.audioStream.getTracks().forEach(t => t.stop()); window.audioStream = null; }
+            if (audioContext)          { audioContext.close(); audioContext = null; }
+            if (animationId)           { cancelAnimationFrame(animationId); animationId = null; }
+            isRecording = false;
+            nextStartTime = 0;
+            canvasCtx.clearRect(0, 0, visualizerCanvas.width, visualizerCanvas.height);
+        }
+
+        // ── Visualizer ──────────────────────────────────────────────
+        function visualize() {
+            const bufLen   = analyser.frequencyBinCount;
+            const dataArr  = new Uint8Array(bufLen);
+            visualizerCanvas.width  = visualizerCanvas.offsetWidth;
+            visualizerCanvas.height = visualizerCanvas.offsetHeight;
+
+            function draw() {
+                if (!isRecording) return;
+                animationId = requestAnimationFrame(draw);
+                analyser.getByteTimeDomainData(dataArr);
+
+                canvasCtx.fillStyle = 'rgba(13,13,31,0.85)';
+                canvasCtx.fillRect(0, 0, visualizerCanvas.width, visualizerCanvas.height);
+
+                canvasCtx.lineWidth   = 2;
+                canvasCtx.strokeStyle = isMuted ? 'rgba(255,255,255,0.15)' : '#e8c97a';
+                canvasCtx.beginPath();
+
+                const sw = visualizerCanvas.width / bufLen;
+                let x = 0;
+                for (let i = 0; i < bufLen; i++) {
+                    const y = (dataArr[i] / 128) * visualizerCanvas.height / 2;
+                    i === 0 ? canvasCtx.moveTo(x, y) : canvasCtx.lineTo(x, y);
+                    x += sw;
+                }
+                canvasCtx.lineTo(visualizerCanvas.width, visualizerCanvas.height / 2);
+                canvasCtx.stroke();
+            }
+            draw();
+        }
+
+        // ── Audio playback ──────────────────────────────────────────
+        async function playAudio(arrayBuffer) {
+            try {
+                if (!audioContext) audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                if (audioContext.state === 'suspended') await audioContext.resume();
+
+                const pcm16   = new Int16Array(arrayBuffer);
+                const float32 = new Float32Array(pcm16.length);
+                for (let i = 0; i < pcm16.length; i++) float32[i] = pcm16[i] / 32768;
+
+                const buf = audioContext.createBuffer(1, float32.length, 24000);
+                buf.getChannelData(0).set(float32);
+
+                const src = audioContext.createBufferSource();
+                src.buffer = buf;
+                src.connect(audioContext.destination);
+
+                const now   = audioContext.currentTime;
+                const start = Math.max(now, nextStartTime);
+                src.start(start);
+                nextStartTime = start + buf.duration;
+
+                src.onended = () => {
+                    if (audioContext && audioContext.currentTime >= nextStartTime - 0.1) {
+                        avatarRing.classList.remove('speaking');
+                        if (isRecording) setStatus('🎤 Listening… speak naturally', 'recording');
+                    }
+                };
+            } catch (err) {
+                console.error('Playback error:', err);
+            }
+        }
+
+        function base64ToBuffer(b64) {
+            const str   = atob(b64);
+            const bytes = new Uint8Array(str.length);
+            for (let i = 0; i < str.length; i++) bytes[i] = str.charCodeAt(i);
+            return bytes.buffer;
+        }
+
+        // ── UI helpers ──────────────────────────────────────────────
+        function setStatus(text, cls) {
+            statusBar.innerHTML = '';
+            statusBar.className  = 'status-bar';
+            if (cls === 'recording') {
+                const dot = document.createElement('span');
+                dot.className = 'rec-dot';
+                statusBar.appendChild(dot);
+            }
+            statusBar.appendChild(document.createTextNode(text));
+            if (cls) statusBar.classList.add(cls);
+        }
+
+        function setConn(state) {
+            connDot.className = 'conn-dot';
+            if (state === 'live')            { connDot.classList.add('live'); connLabel.textContent = 'Live'; }
+            else if (state === 'err')        { connDot.classList.add('err');  connLabel.textContent = 'Error'; }
+            else if (state === 'connecting') { connLabel.textContent = 'Connecting…'; }
+            else                             { connLabel.textContent = 'Disconnected'; }
+        }
+
+        function addMsg(type, text) {
+            const div = document.createElement('div');
+            div.className = `msg ${type}`;
+            div.textContent = text;
+            transcript.appendChild(div);
+            transcript.scrollTop = transcript.scrollHeight;
+            return div;
+        }
+
+        function addKaiMsg(text) {
+            const div = document.createElement('div');
+            div.className = 'msg kai';
+            const sp = document.createElement('div');
+            sp.className = 'speaker';
+            sp.textContent = guardianName;
+            div.appendChild(sp);
+            div.appendChild(document.createTextNode(text));
+            transcript.appendChild(div);
+            transcript.scrollTop = transcript.scrollHeight;
+            return div;
+        }
+
+        function updateUserTranscript(text, finished) {
+            if (!text || !text.trim()) return;
+            if (!pendingUserTranscript) {
+                pendingUserTranscriptText = text.trim();
+                pendingUserTranscript = addMsg('user', pendingUserTranscriptText);
+            } else {
+                pendingUserTranscriptText = mergeTranscriptText(pendingUserTranscriptText, text);
+                pendingUserTranscript.textContent = pendingUserTranscriptText;
+                transcript.scrollTop = transcript.scrollHeight;
+            }
+        }
+
+        function finalizeUserTranscript() {
+            pendingUserTranscript = null;
+            pendingUserTranscriptText = '';
+        }
+
+        function updateKaiTranscript(text, finished) {
+            if (!text || !text.trim()) return;
+            if (!pendingKaiTranscript) {
+                pendingKaiTranscriptText = text.trim();
+                pendingKaiTranscript = addKaiMsg(pendingKaiTranscriptText);
+            } else {
+                const speaker = pendingKaiTranscript.querySelector('.speaker');
+                pendingKaiTranscriptText = mergeTranscriptText(pendingKaiTranscriptText, text);
+                pendingKaiTranscript.textContent = '';
+                if (speaker) pendingKaiTranscript.appendChild(speaker);
+                pendingKaiTranscript.appendChild(document.createTextNode(pendingKaiTranscriptText));
+                transcript.scrollTop = transcript.scrollHeight;
+            }
+            if (finished) {
+                pendingKaiTranscript = null;
+                pendingKaiTranscriptText = '';
+            }
+        }
+
+        function mergeTranscriptText(current, incoming) {
+            const next = incoming.trim();
+            if (!current) return next;
+            if (next.startsWith(current)) return next;
+            if (current.endsWith(next)) return current;
+            return `${current} ${next}`.replace(/\s+/g, ' ').trim();
+        }
+
+        // ── Controls ────────────────────────────────────────────────
+        muteBtn.addEventListener('click', () => {
+            isMuted = !isMuted;
+            muteBtn.textContent = isMuted ? '🔇 Unmute' : '🎤 Mute';
+            muteBtn.className   = isMuted ? 'ctrl-btn active' : 'ctrl-btn';
+            if (isMuted) setStatus('🔇 Muted', '');
+            else if (isRecording) setStatus('🎤 Listening… speak naturally', 'recording');
+        });
+
+        videoBtn.addEventListener('click', async () => {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ video:true });
+                localVideo.srcObject = stream;
+                videoContainer.style.display = 'block';
+                addMsg('system', '🎥 Camera started');
+                startVideoTx(stream);
+                videoBtn.classList.add('active');
+            } catch (err) { addMsg('system', '❌ Camera error: ' + err.message); }
+        });
+
+        screenBtn.addEventListener('click', async () => {
+            try {
+                const stream = await navigator.mediaDevices.getDisplayMedia({ video:true });
+                localVideo.srcObject = stream;
+                videoContainer.style.display = 'block';
+                addMsg('system', '🖥 Screen sharing started');
+                startVideoTx(stream);
+                screenBtn.classList.add('active');
+                stream.getVideoTracks()[0].onended = () => {
+                    stopVideoTx();
+                    videoContainer.style.display = 'none';
+                    screenBtn.classList.remove('active');
+                    addMsg('system', '⏹ Screen sharing stopped');
+                };
+            } catch (err) { addMsg('system', '❌ Screen share error: ' + err.message); }
+        });
+
+        cancelBtn.addEventListener('click', cleanup);
+
+        function startVideoTx(stream) {
+            stopVideoTx();
+            const track   = stream.getVideoTracks()[0];
+            const capture = new ImageCapture(track);
+            const canvas  = document.createElement('canvas');
+            const ctx     = canvas.getContext('2d');
+
+            videoInterval = setInterval(async () => {
+                if (!ws || ws.readyState !== WebSocket.OPEN || !stream.active) return;
+                try {
+                    const bmp   = await capture.grabFrame();
+                    const scale = 640 / bmp.width;
+                    canvas.width  = 640;
+                    canvas.height = bmp.height * scale;
+                    ctx.drawImage(bmp, 0, 0, canvas.width, canvas.height);
+                    const b64 = canvas.toDataURL('image/jpeg', 0.7).split(',')[1];
+                    ws.send(JSON.stringify({ type:'image', data:b64 }));
+                } catch(e) {}
+            }, 1000);
+        }
+
+        function stopVideoTx() {
+            if (videoInterval) { clearInterval(videoInterval); videoInterval = null; }
+        }
+
+        function cleanup() {
+            if (ws) ws.close();
+            stopMic();
+            stopVideoTx();
+            if (localVideo.srcObject) {
+                localVideo.srcObject.getTracks().forEach(t => t.stop());
+                localVideo.srcObject = null;
+                videoContainer.style.display = 'none';
+            }
+            avatarRing.classList.remove('speaking');
+            setStatus('Session ended', '');
+            setConn('disconnected');
+        }
+
+        window.addEventListener('beforeunload', cleanup);
+
+        document.getElementById('inputGuardianName').addEventListener('keydown', e => {
+            if (e.key === 'Enter') summonBtn.click();
+        });
+    </script>
+</body>
+</html>
